@@ -1,0 +1,4 @@
+# Local development only. Never use this secret elsewhere.
+stockline:
+  security:
+    jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
