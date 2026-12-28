@@ -29,7 +29,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 /** Full application on a real PostgreSQL shared by all tests; tables are emptied before each one. */
-@SpringBootTest(properties = "stockline.security.jwt-secret=test-secret-0123456789-0123456789-0123")
+@SpringBootTest(properties = {
+        "stockline.security.jwt-secret=test-secret-0123456789-0123456789-0123",
+        // "-" disables a scheduled job
+        "stockline.reports.weekly-cron=-",
+        "stockline.reports.monthly-cron=-",
+        "stockline.reports.snapshot-cron=-"
+})
 @AutoConfigureMockMvc
 public abstract class IntegrationTest {
 

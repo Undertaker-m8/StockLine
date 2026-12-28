@@ -2,6 +2,11 @@ spring:
   application:
     name: stockline
 
+  profiles:
+    group:
+      # Local development starts with sample data.
+      dev: demo
+
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/stockline}
     username: ${SPRING_DATASOURCE_USERNAME:stockline}
@@ -24,6 +29,13 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  mail:
+    host: ${SPRING_MAIL_HOST:localhost}
+    port: ${SPRING_MAIL_PORT:1025}
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+
   data:
     web:
       pageable:
@@ -31,6 +43,10 @@ spring:
         max-page-size: 100
 
 management:
+  health:
+    mail:
+      # An unreachable mail server must not mark the whole application as down.
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -44,6 +60,12 @@ stockline:
     # No default on purpose: outside the dev profile the application must be given a secret.
     jwt-secret: ${JWT_SECRET}
     token-ttl: 8h
+  reports:
+    timezone: ${REPORT_TIMEZONE:Africa/Douala}
+    weekly-cron: ${REPORT_CRON:0 0 6 * * MON}
+    monthly-cron: ${REPORT_MONTHLY_CRON:0 0 6 1 * *}
+    snapshot-cron: ${SNAPSHOT_CRON:0 5 0 * * *}
+    mail-from: ${REPORT_MAIL_FROM:rapports@stockline.local}
   bootstrap-admin:
     # Creates the first ADMIN when the user table is empty (ignored when blank).
     email: ${BOOTSTRAP_ADMIN_EMAIL:}

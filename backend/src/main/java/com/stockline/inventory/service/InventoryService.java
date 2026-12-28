@@ -114,6 +114,12 @@ public class InventoryService {
         return levels.search(user.scope(locationId), productId, lowOnly, pageable);
     }
 
+    /** Products under their threshold, for the reports; null means every location. */
+    @Transactional(readOnly = true)
+    public List<StockView> lowStock(Long locationId) {
+        return levels.search(locationId, null, true, Pageable.unpaged()).getContent();
+    }
+
     /** Period is [from, to[ ; a null bound means unlimited. */
     @Transactional(readOnly = true)
     public Page<MovementView> movements(CurrentUser user, Long productId, Long locationId, Instant from, Instant to,
