@@ -1,5 +1,6 @@
 package com.stockline.inventory.api;
 
+import com.stockline.common.api.ApiException;
 import com.stockline.common.api.PageResponse;
 import com.stockline.inventory.domain.MovementType;
 import com.stockline.inventory.service.InventoryService;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -43,14 +45,26 @@ class InventoryController {
     @GetMapping("/stock")
     PageResponse<StockView> stock(@AuthenticationPrincipal CurrentUser user,
                                   @RequestParam(required = false) Long locationId,
-                                  @RequestParam(required = false) Long productId, Pageable pageable) {
-        return PageResponse.of(inventory.stock(user, locationId, productId, false, unsorted(pageable)));
+                                  @RequestParam(required = false) Long productId,
+                                  @RequestParam(required = false) String search, Pageable pageable) {
+        return PageResponse.of(inventory.stock(user, locationId, productId, search, false, unsorted(pageable)));
     }
 
     @GetMapping("/stock/low")
     PageResponse<StockView> lowStock(@AuthenticationPrincipal CurrentUser user,
-                                     @RequestParam(required = false) Long locationId, Pageable pageable) {
-        return PageResponse.of(inventory.stock(user, locationId, null, true, unsorted(pageable)));
+                                     @RequestParam(required = false) Long locationId,
+                                     @RequestParam(required = false) String search, Pageable pageable) {
+        return PageResponse.of(inventory.stock(user, locationId, null, search, true, unsorted(pageable)));
+    }
+
+    /** A SELLER only sees their own location; a MANAGER needs this to ask another one for a part. */
+    @GetMapping("/stock/availability")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    List<StockView> availability(@RequestParam List<Long> productId) {
+        if (productId.size() > 200) {
+            throw ApiException.rule("TOO_MANY_PRODUCTS", "200 produits au maximum");
+        }
+        return inventory.availability(productId);
     }
 
     @GetMapping("/movements")

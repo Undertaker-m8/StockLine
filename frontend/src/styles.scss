@@ -1,0 +1,229 @@
+@use '@angular/material' as mat;
+@use '@fontsource/ibm-plex-sans/latin-400.css';
+@use '@fontsource/ibm-plex-sans/latin-500.css';
+@use '@fontsource/ibm-plex-sans/latin-600.css';
+
+/*
+ * One theme for the whole application: neutral greys and a single accent colour.
+ * Amber and red are reserved for stock levels (low, out of stock) and errors.
+ */
+html {
+  color-scheme: light;
+
+  --ink: #1e2628;
+  --ink-soft: #56636a;
+  --line: #d8dee0;
+  --line-strong: #8b989c;
+  --surface: #ffffff;
+  --ground: #f3f5f6;
+  --accent: #1f5f73;
+  --accent-soft: #e0ebef;
+  --low: #7a4b00;
+  --low-soft: #faefd6;
+  --out: #97281e;
+  --out-soft: #f8e4e1;
+  --chart-current: #1f5f73;
+  --chart-previous: #8db7c4;
+
+  @include mat.theme(
+    (
+      color: mat.$cyan-palette,
+      typography: 'IBM Plex Sans',
+      density: -3,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: var(--accent),
+      on-primary: #ffffff,
+      primary-container: var(--accent-soft),
+      on-primary-container: var(--ink),
+      secondary-container: var(--accent-soft),
+      on-secondary-container: var(--ink),
+      surface: var(--surface),
+      surface-container-low: var(--surface),
+      surface-container: var(--surface),
+      surface-container-high: var(--surface),
+      surface-container-highest: var(--surface),
+      on-surface: var(--ink),
+      on-surface-variant: var(--ink-soft),
+      outline: var(--line-strong),
+      outline-variant: var(--line),
+      error: var(--out),
+      inverse-surface: var(--ink),
+      body-large-tracking: 0,
+      body-medium-tracking: 0,
+      body-small-tracking: 0,
+      label-large-tracking: 0,
+      body-large-size: 14px,
+      headline-small-size: 18px,
+      headline-small-weight: 600,
+      corner-extra-small: 3px,
+      corner-small: 3px,
+      corner-medium: 3px,
+      corner-large: 3px,
+      corner-extra-large: 4px,
+      corner-full: 3px,
+    )
+  );
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font:
+    14px/1.45 'IBM Plex Sans',
+    sans-serif;
+}
+
+h1 {
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 0;
+}
+
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  margin-bottom: 16px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.panel > .row,
+.panel > app-location-filter:not(:empty) {
+  margin-bottom: 12px;
+}
+
+app-location-filter {
+  display: block;
+}
+
+app-location-filter:empty {
+  display: none;
+}
+
+app-line-editor + .row,
+.table-box + .row {
+  margin: 12px 0 0;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Wide tables scroll inside their own box, never the page. */
+.table-box {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+th {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: var(--ground);
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background: #f8fafa;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Row buttons do not make the row taller. */
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actions .mdc-button {
+  margin: -6px 0;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.sku {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.badge.low {
+  background: var(--low-soft);
+  border-color: transparent;
+  color: var(--low);
+}
+
+.badge.out {
+  background: var(--out-soft);
+  border-color: transparent;
+  color: var(--out);
+}
+
+.error {
+  color: var(--out);
+}
+
+mat-paginator {
+  margin-top: 4px;
+}

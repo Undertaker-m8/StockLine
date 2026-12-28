@@ -47,7 +47,7 @@ public class ReportMailer {
 
     private static String subject(Report report, String locationName) {
         String type = report.periodType() == PeriodType.WEEK ? "hebdomadaire" : "mensuel";
-        return "StockLine — rapport %s, %s (%s au %s)".formatted(type, locationName,
+        return "StockLine : rapport %s, %s (%s au %s)".formatted(type, locationName,
                 DAY.format(report.payload().periodStart()), DAY.format(report.payload().periodEnd()));
     }
 
@@ -66,7 +66,8 @@ public class ReportMailer {
             for (ReportPayload.Evolution e : payload.previousTopEvolution()) {
                 text.append("- %s : %d -> %d (%+d %%)".formatted(e.name(), e.prevQty(), e.currentQty(), e.changePct()));
                 if (e.probablyDueToStockout()) {
-                    text.append(" — baisse probablement liée à une rupture de %d jour(s)".formatted(e.stockoutDays()));
+                    text.append(", baisse probablement liée à une rupture de %d %s"
+                            .formatted(e.stockoutDays(), e.stockoutDays() > 1 ? "jours" : "jour"));
                 }
                 text.append('\n');
             }

@@ -70,14 +70,14 @@ class SaleConcurrencyTest extends IntegrationTest {
 
     @Test
     void sameFormSentTwentyTimesAtOnceCreatesOneSale() throws Exception {
-        Product rice = stocked("RICE", store, 50);
+        Product screw = stocked("SCREW", store, 50);
 
         List<String> results = race(i ->
-                sales.record(seller, store.getId(), "same-key", List.of(new SaleService.Line(rice.getId(), 2))));
+                sales.record(seller, store.getId(), "same-key", List.of(new SaleService.Line(screw.getId(), 2))));
 
         assertThat(results).filteredOn("CREATED"::equals).hasSize(1);
         assertThat(results).filteredOn("REPLAYED"::equals).hasSize(19);
-        assertThat(stockOf(rice, store)).isEqualTo(48);
+        assertThat(stockOf(screw, store)).isEqualTo(48);
         assertJournalMatchesStock();
     }
 }

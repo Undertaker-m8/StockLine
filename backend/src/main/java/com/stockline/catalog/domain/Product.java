@@ -16,7 +16,7 @@ public class Product {
     private String name;
     private String category;
 
-    /** Price in minor units (cents for EUR, francs for XAF), never a decimal. */
+    /** Price in minor units (cents for EUR), never a decimal. */
     private long unitPriceMinor;
     private String currency;
     private long reorderThreshold;

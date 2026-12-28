@@ -20,33 +20,33 @@ class InventoryTest extends IntegrationTest {
 
     @Test
     void adjustmentChangesStockThroughAMovement() throws Exception {
-        Product rice = stocked("RICE", store, 10);
+        Product screw = stocked("SCREW", store, 10);
 
-        post(manager, "/api/adjustments", adjustment(rice, store.getId(), "LOSS", -3, "Sacs percés"))
+        post(manager, "/api/adjustments", adjustment(screw, store.getId(), "LOSS", -3, "Boîtes écrasées"))
                 .andExpect(status().isCreated());
 
-        assertThat(stockOf(rice, store)).isEqualTo(7);
+        assertThat(stockOf(screw, store)).isEqualTo(7);
         assertJournalMatchesStock();
-        get(manager, "/api/movements?productId=" + rice.getId())
+        get(manager, "/api/movements?productId=" + screw.getId())
                 .andExpect(jsonPath("$.totalElements").value(2))
                 .andExpect(jsonPath("$.content[0].type").value("LOSS"))
-                .andExpect(jsonPath("$.content[0].note").value("Sacs percés"))
+                .andExpect(jsonPath("$.content[0].note").value("Boîtes écrasées"))
                 .andExpect(jsonPath("$.content[0].actorEmail").value("manager@test.io"));
     }
 
     @Test
     void adjustmentNeedsAReasonAndACoherentSign() throws Exception {
-        Product rice = stocked("RICE", store, 10);
-        post(manager, "/api/adjustments", adjustment(rice, store.getId(), "ADJUSTMENT", -1, " "))
+        Product screw = stocked("SCREW", store, 10);
+        post(manager, "/api/adjustments", adjustment(screw, store.getId(), "ADJUSTMENT", -1, " "))
                 .andExpect(status().isBadRequest());
-        post(manager, "/api/adjustments", adjustment(rice, store.getId(), "LOSS", 1, "x"))
+        post(manager, "/api/adjustments", adjustment(screw, store.getId(), "LOSS", 1, "x"))
                 .andExpect(status().isUnprocessableContent());
-        post(manager, "/api/adjustments", adjustment(rice, store.getId(), "SALE", -1, "x"))
+        post(manager, "/api/adjustments", adjustment(screw, store.getId(), "SALE", -1, "x"))
                 .andExpect(status().isUnprocessableContent());
-        post(manager, "/api/adjustments", adjustment(rice, store.getId(), "ADJUSTMENT", -11, "x"))
+        post(manager, "/api/adjustments", adjustment(screw, store.getId(), "ADJUSTMENT", -11, "x"))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("INSUFFICIENT_STOCK"));
-        assertThat(stockOf(rice, store)).isEqualTo(10);
+        assertThat(stockOf(screw, store)).isEqualTo(10);
     }
 
     @Test
@@ -57,9 +57,24 @@ class InventoryTest extends IntegrationTest {
         get(seller, "/api/stock").andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].sku").value("A"));
         get(admin, "/api/stock").andExpect(jsonPath("$.totalElements").value(2));
+        get(admin, "/api/stock?search=produit b").andExpect(jsonPath("$.totalElements").value(1));
         get(seller, "/api/stock?locationId=" + otherStore.getId()).andExpect(status().isForbidden());
         get(manager, "/api/movements?locationId=" + otherStore.getId()).andExpect(status().isForbidden());
         get(seller, "/api/movements").andExpect(status().isForbidden());
+    }
+
+    @Test
+    void managerFindsAPartInOtherLocations() throws Exception {
+        Product belt = stocked("BELT", otherStore, 5);
+        addStock(belt, warehouse, 30);
+        stocked("OTHER", otherStore, 5);
+
+        String url = "/api/stock/availability?productId=" + belt.getId();
+        get(manager, url).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].locationId").value(warehouse.getId()))
+                .andExpect(jsonPath("$[0].quantity").value(30));
+        get(seller, url).andExpect(status().isForbidden());
     }
 
     @Test
@@ -75,7 +90,7 @@ class InventoryTest extends IntegrationTest {
 
     @Test
     void databaseRefusesNegativeStockAndRewritingHistory() {
-        stocked("RICE", store, 1);
+        stocked("SCREW", store, 1);
         assertThatThrownBy(() -> jdbc.update("update stock_level set quantity = -1"))
                 .isInstanceOf(DataAccessException.class);
         assertThatThrownBy(() -> jdbc.update("update stock_movement set quantity_delta = 5"))

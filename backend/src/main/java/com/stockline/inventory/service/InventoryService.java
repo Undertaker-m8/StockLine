@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -109,15 +110,22 @@ public class InventoryService {
     }
 
     @Transactional(readOnly = true)
-    public Page<StockView> stock(CurrentUser user, Long locationId, Long productId, boolean lowOnly,
-                                 Pageable pageable) {
-        return levels.search(user.scope(locationId), productId, lowOnly, pageable);
+    public Page<StockView> stock(CurrentUser user, Long locationId, Long productId, String search,
+                                 boolean lowOnly, Pageable pageable) {
+        return levels.search(user.scope(locationId), productId, search == null ? "" : search.strip(), lowOnly,
+                pageable);
+    }
+
+    /** Where the given products can be found, in every location: used to choose the origin of a transfer. */
+    @Transactional(readOnly = true)
+    public List<StockView> availability(Collection<Long> productIds) {
+        return levels.availability(productIds);
     }
 
     /** Products under their threshold, for the reports; null means every location. */
     @Transactional(readOnly = true)
     public List<StockView> lowStock(Long locationId) {
-        return levels.search(locationId, null, true, Pageable.unpaged()).getContent();
+        return levels.search(locationId, null, "", true, Pageable.unpaged()).getContent();
     }
 
     /** Period is [from, to[ ; a null bound means unlimited. */

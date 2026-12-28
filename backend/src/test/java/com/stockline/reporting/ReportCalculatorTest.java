@@ -20,7 +20,7 @@ class ReportCalculatorTest {
     private static final Period WEEK = Period.week(LocalDate.of(2026, 11, 9));
 
     private static ProductSales sales(long id, long qty) {
-        return new ProductSales(id, "P-" + id, "Produit " + id, qty, qty * 10, "XAF");
+        return new ProductSales(id, "P-" + id, "Produit " + id, qty, qty * 10, "EUR");
     }
 
     @Test

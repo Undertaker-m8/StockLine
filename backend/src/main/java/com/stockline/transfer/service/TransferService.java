@@ -130,8 +130,8 @@ public class TransferService {
     }
 
     private static String lossNote(Transfer transfer, long shipped, long received, String note) {
-        String text = "Écart transfert #%d : %d expédiés, %d reçus".formatted(transfer.getId(), shipped, received);
-        return note == null || note.isBlank() ? text : text + " — " + note.strip();
+        String text = "Écart sur le transfert n° %d : %d expédiés, %d reçus".formatted(transfer.getId(), shipped, received);
+        return note == null || note.isBlank() ? text : text + ". " + note.strip();
     }
 
     @Transactional(readOnly = true)

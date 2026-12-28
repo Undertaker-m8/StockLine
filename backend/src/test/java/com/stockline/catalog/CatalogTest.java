@@ -9,23 +9,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class CatalogTest extends IntegrationTest {
 
-    private static final String RICE = """
-            {"sku":"p-001","name":"Riz 5kg","category":"Épicerie","unitPriceMinor":5000,"currency":"XAF",
+    private static final String SCREW = """
+            {"sku":"p-001","name":"Vis 5 x 60","category":"Visserie","unitPriceMinor":5000,"currency":"EUR",
              "reorderThreshold":10}
             """;
 
     @Test
     void adminCreatesAProductWithAUniqueSku() throws Exception {
-        post(admin, "/api/products", RICE).andExpect(status().isCreated())
+        post(admin, "/api/products", SCREW).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.sku").value("P-001"));
-        post(admin, "/api/products", RICE).andExpect(status().isConflict())
+        post(admin, "/api/products", SCREW).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("SKU_TAKEN"));
-        post(manager, "/api/products", RICE).andExpect(status().isForbidden());
+        post(manager, "/api/products", SCREW).andExpect(status().isForbidden());
     }
 
     @Test
     void invalidFieldsAreListed() throws Exception {
-        post(admin, "/api/products", "{\"sku\":\"\",\"name\":\"x\",\"unitPriceMinor\":-1,\"currency\":\"XAF\"}")
+        post(admin, "/api/products", "{\"sku\":\"\",\"name\":\"x\",\"unitPriceMinor\":-1,\"currency\":\"EUR\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.details.sku").exists())
@@ -48,7 +48,7 @@ class CatalogTest extends IntegrationTest {
 
     @Test
     void locationsAreManagedByAdminOnly() throws Exception {
-        String body = "{\"code\":\"s3\",\"name\":\"Boutique 3\",\"type\":\"STORE\"}";
+        String body = "{\"code\":\"s3\",\"name\":\"Magasin 3\",\"type\":\"STORE\"}";
         post(seller, "/api/locations", body).andExpect(status().isForbidden());
         post(admin, "/api/locations", body).andExpect(status().isCreated());
         get(seller, "/api/locations").andExpect(jsonPath("$.totalElements").value(4));

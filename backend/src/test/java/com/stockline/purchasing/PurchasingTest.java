@@ -11,20 +11,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class PurchasingTest extends IntegrationTest {
 
-    private Product rice;
+    private Product screw;
 
     @BeforeEach
     void order() throws Exception {
-        rice = product("RICE", 100, 0);
+        screw = product("SCREW", 100, 0);
         post(warehouseManager, "/api/suppliers", "{\"name\":\"Grossiste\"}").andExpect(status().isCreated());
         post(warehouseManager, "/api/purchase-orders", """
                 {"supplierId":1,"locationId":%d,"lines":[{"productId":%d,"quantity":10,"unitCostMinor":70}]}
-                """.formatted(warehouse.getId(), rice.getId()))
+                """.formatted(warehouse.getId(), screw.getId()))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("DRAFT"));
     }
 
     private String received(long quantity) {
-        return "{\"lines\":[{\"productId\":%d,\"quantity\":%d}]}".formatted(rice.getId(), quantity);
+        return "{\"lines\":[{\"productId\":%d,\"quantity\":%d}]}".formatted(screw.getId(), quantity);
     }
 
     @Test
@@ -40,7 +40,7 @@ class PurchasingTest extends IntegrationTest {
                 .andExpect(jsonPath("$.status").value("RECEIVED"));
         post(warehouseManager, receive, received(1)).andExpect(status().isConflict());
 
-        assertThat(stockOf(rice, warehouse)).isEqualTo(10);
+        assertThat(stockOf(screw, warehouse)).isEqualTo(10);
         assertThat(jdbc.queryForList("select quantity_delta from stock_movement order by id", Long.class))
                 .containsExactly(4L, 6L);
         assertJournalMatchesStock();

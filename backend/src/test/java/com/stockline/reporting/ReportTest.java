@@ -31,21 +31,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Two weeks of sales in store 1, computed by hand. Today is Monday 16 November 2026, 6 a.m. in Douala (UTC+1).
- * RICE: 10 sold then 4, out of stock on Wednesday, Thursday and Friday. SOAP: 5 then 8. TEA: 0 then 6.
+ * Two weeks of sales in store 1, computed by hand. Today is Monday 16 November 2026, 6 a.m. in Paris (UTC+1).
+ * SCREW: 10 sold then 4, out of stock on Wednesday, Thursday and Friday. DRILL: 5 then 8. BELT: 0 then 6.
  */
 class ReportTest extends IntegrationTest {
 
     private static final LocalDate WEEK = LocalDate.of(2026, 11, 9);
-    private static final ZoneId ZONE = ZoneId.of("Africa/Douala");
+    private static final ZoneId ZONE = ZoneId.of("Europe/Paris");
 
     @MockitoBean private Clock clock;
     @MockitoBean private JavaMailSender mail;
     @Autowired private ReportJobs jobs;
 
-    private Product rice;
-    private Product soap;
-    private Product tea;
+    private Product screw;
+    private Product drill;
+    private Product belt;
 
     @BeforeEach
     void twoWeeksOfSales() {
@@ -55,23 +55,23 @@ class ReportTest extends IntegrationTest {
                 Clock.fixed(Instant.parse("2026-11-16T05:00:00Z"), call.getArgument(0)));
         clearInvocations(mail);
 
-        rice = product("RICE", 100, 20);
-        soap = product("SOAP", 100, 0);
-        tea = product("TEA", 100, 0);
+        screw = product("SCREW", 100, 20);
+        drill = product("DRILL", 100, 0);
+        belt = product("BELT", 100, 0);
         LocalDate before = WEEK.minusDays(10);
-        move(rice, 14, "PURCHASE_RECEIPT", before, 8);
-        move(soap, 50, "PURCHASE_RECEIPT", before, 8);
-        move(tea, 50, "PURCHASE_RECEIPT", before, 8);
+        move(screw, 14, "PURCHASE_RECEIPT", before, 8);
+        move(drill, 50, "PURCHASE_RECEIPT", before, 8);
+        move(belt, 50, "PURCHASE_RECEIPT", before, 8);
 
-        sell(rice, 10, WEEK.minusDays(5), 10);
-        sell(soap, 5, WEEK.minusDays(4), 10);
+        sell(screw, 10, WEEK.minusDays(5), 10);
+        sell(drill, 5, WEEK.minusDays(4), 10);
 
-        sell(rice, 4, WEEK.plusDays(2), 10);            // Wednesday: nothing left
-        move(rice, 15, "PURCHASE_RECEIPT", WEEK.plusDays(5), 8); // back on Saturday
-        sell(soap, 7, WEEK, 0);                         // Monday 00:30, first hour of the week in Douala
-        sell(soap, 1, WEEK.plusDays(6), 23);            // Sunday 23:30, last hour
-        sell(tea, 6, WEEK.plusDays(1), 10);
-        sell(tea, 9, WEEK.plusDays(7), 0);              // next week: must be ignored
+        sell(screw, 4, WEEK.plusDays(2), 10);            // Wednesday: nothing left
+        move(screw, 15, "PURCHASE_RECEIPT", WEEK.plusDays(5), 8); // back on Saturday
+        sell(drill, 7, WEEK, 0);                         // Monday 00:30, first hour of the week in Paris
+        sell(drill, 1, WEEK.plusDays(6), 23);            // Sunday 23:30, last hour
+        sell(belt, 6, WEEK.plusDays(1), 10);
+        sell(belt, 9, WEEK.plusDays(7), 0);              // next week: must be ignored
     }
 
     private void move(Product product, long delta, String type, LocalDate day, int hour) {
@@ -103,14 +103,14 @@ class ReportTest extends IntegrationTest {
                     + (location == null ? "" : "&locationId=" + location), null)
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.payload.periodEnd").value("2026-11-15"))
-                    .andExpect(jsonPath("$.payload.topProducts[*].sku").value(contains("SOAP", "TEA", "RICE")))
+                    .andExpect(jsonPath("$.payload.topProducts[*].sku").value(contains("DRILL", "BELT", "SCREW")))
                     .andExpect(jsonPath("$.payload.topProducts[*].qty").value(contains(8, 6, 4)))
                     .andExpect(jsonPath("$.payload.topProducts[0].revenueMinor").value(800))
-                    .andExpect(jsonPath("$.payload.previousTopEvolution[*].sku").value(contains("RICE", "SOAP")))
+                    .andExpect(jsonPath("$.payload.previousTopEvolution[*].sku").value(contains("SCREW", "DRILL")))
                     .andExpect(jsonPath("$.payload.previousTopEvolution[*].changePct").value(contains(-60, 60)))
                     .andExpect(jsonPath("$.payload.previousTopEvolution[*].stockoutDays").value(contains(3, 0)))
-                    .andExpect(jsonPath("$.payload.newEntrants[*].sku").value(contains("TEA")))
-                    .andExpect(jsonPath("$.payload.lowStock[*].sku").value(contains("RICE")));
+                    .andExpect(jsonPath("$.payload.newEntrants[*].sku").value(contains("BELT")))
+                    .andExpect(jsonPath("$.payload.lowStock[*].sku").value(contains("SCREW")));
         }
     }
 
@@ -118,11 +118,11 @@ class ReportTest extends IntegrationTest {
     void storedReportNeverChanges() throws Exception {
         String generate = "/api/reports/weekly/generate?weekStart=2026-11-09";
         post(admin, generate, null).andExpect(jsonPath("$.payload.topProducts[0].qty").value(8));
-        sell(soap, 5, WEEK.plusDays(3), 10);
-        products.update(soap.getId(), "Nouveau nom", null, null, null, null);
+        sell(drill, 5, WEEK.plusDays(3), 10);
+        products.update(drill.getId(), "Nouveau nom", null, null, null, null);
 
         post(admin, generate, null).andExpect(jsonPath("$.payload.topProducts[0].qty").value(8))
-                .andExpect(jsonPath("$.payload.topProducts[0].name").value("Produit SOAP"));
+                .andExpect(jsonPath("$.payload.topProducts[0].name").value("Produit DRILL"));
     }
 
     @Test
@@ -144,7 +144,7 @@ class ReportTest extends IntegrationTest {
         assertThat(sent.getAllValues()).extracting(m -> m.getTo()[0])
                 .containsExactlyInAnyOrder("admin@test.io", "wh@test.io", "manager@test.io");
         assertThat(sent.getAllValues().getFirst().getText())
-                .contains("Produit RICE : 10 -> 4 (-60 %) — baisse probablement liée à une rupture de 3 jour(s)");
+                .contains("Produit SCREW : 10 -> 4 (-60 %), baisse probablement liée à une rupture de 3 jours");
 
         get(manager, "/api/reports/weekly").andExpect(status().isOk())
                 .andExpect(jsonPath("$.locationId").value(store.getId()));

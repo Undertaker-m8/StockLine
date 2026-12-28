@@ -77,8 +77,8 @@ public abstract class IntegrationTest {
                 RESTART IDENTITY
                 """);
         warehouse = locations.create("WH", "Entrepôt", LocationType.WAREHOUSE, null);
-        store = locations.create("S1", "Boutique 1", LocationType.STORE, null);
-        otherStore = locations.create("S2", "Boutique 2", LocationType.STORE, null);
+        store = locations.create("S1", "Magasin 1", LocationType.STORE, null);
+        otherStore = locations.create("S2", "Magasin 2", LocationType.STORE, null);
         admin = user("admin@test.io", Role.ADMIN, null);
         warehouseManager = user("wh@test.io", Role.MANAGER, warehouse.getId());
         manager = user("manager@test.io", Role.MANAGER, store.getId());
@@ -90,7 +90,7 @@ public abstract class IntegrationTest {
     }
 
     protected Product product(String sku, long price, long threshold) {
-        return products.create(sku, "Produit " + sku, "Test", price, "XAF", threshold);
+        return products.create(sku, "Produit " + sku, "Test", price, "EUR", threshold);
     }
 
     protected Product stocked(String sku, Location location, long quantity) {

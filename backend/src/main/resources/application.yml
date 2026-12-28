@@ -61,7 +61,7 @@ stockline:
     jwt-secret: ${JWT_SECRET}
     token-ttl: 8h
   reports:
-    timezone: ${REPORT_TIMEZONE:Africa/Douala}
+    timezone: ${REPORT_TIMEZONE:Europe/Paris}
     weekly-cron: ${REPORT_CRON:0 0 6 * * MON}
     monthly-cron: ${REPORT_MONTHLY_CRON:0 0 6 1 * *}
     snapshot-cron: ${SNAPSHOT_CRON:0 5 0 * * *}

@@ -13,41 +13,41 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class TransferTest extends IntegrationTest {
 
-    private Product rice;
+    private Product screw;
 
     @BeforeEach
     void stock() {
-        rice = stocked("RICE", warehouse, 100);
+        screw = stocked("SCREW", warehouse, 100);
     }
 
-    /** The store asks the warehouse for 10 bags. */
+    /** The store asks the warehouse for 10 boxes. */
     private void request() throws Exception {
         post(manager, "/api/transfers", """
                 {"fromLocationId":%d,"toLocationId":%d,"lines":[{"productId":%d,"quantity":10}]}
-                """.formatted(warehouse.getId(), store.getId(), rice.getId()))
+                """.formatted(warehouse.getId(), store.getId(), screw.getId()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("REQUESTED"));
     }
 
     private String lines(long quantity) {
         return "{\"lines\":[{\"productId\":%d,\"quantity\":%d}],\"note\":\"Carton abîmé\"}"
-                .formatted(rice.getId(), quantity);
+                .formatted(screw.getId(), quantity);
     }
 
     @Test
     void fullPathMovesStockAndRecordsTheGapAsALoss() throws Exception {
         request();
         patch(warehouseManager, "/api/transfers/1/approve", null).andExpect(status().isOk());
-        assertThat(stockOf(rice, warehouse)).isEqualTo(100);
+        assertThat(stockOf(screw, warehouse)).isEqualTo(100);
 
         patch(warehouseManager, "/api/transfers/1/ship", null).andExpect(status().isOk())
                 .andExpect(jsonPath("$.lines[0].quantityShipped").value(10));
-        assertThat(stockOf(rice, warehouse)).isEqualTo(90);
-        assertThat(stockOf(rice, store)).isZero();
+        assertThat(stockOf(screw, warehouse)).isEqualTo(90);
+        assertThat(stockOf(screw, store)).isZero();
 
         patch(manager, "/api/transfers/1/receive", lines(8)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("RECEIVED"));
-        assertThat(stockOf(rice, store)).isEqualTo(8);
+        assertThat(stockOf(screw, store)).isEqualTo(8);
         assertJournalMatchesStock();
 
         assertThat(jdbc.queryForList("""
@@ -67,7 +67,7 @@ class TransferTest extends IntegrationTest {
         patch(manager, "/api/transfers/1/cancel", null).andExpect(status().isConflict());
         patch(manager, "/api/transfers/1/receive", null).andExpect(status().isOk());
         patch(manager, "/api/transfers/1/receive", null).andExpect(status().isConflict());
-        assertThat(stockOf(rice, store)).isEqualTo(10);
+        assertThat(stockOf(screw, store)).isEqualTo(10);
     }
 
     @Test
@@ -77,21 +77,21 @@ class TransferTest extends IntegrationTest {
         patch(warehouseManager, "/api/transfers/1/ship", lines(11)).andExpect(status().isUnprocessableContent());
         patch(warehouseManager, "/api/transfers/1/ship", lines(6)).andExpect(status().isOk());
         patch(manager, "/api/transfers/1/receive", lines(7)).andExpect(status().isUnprocessableContent());
-        assertThat(stockOf(rice, warehouse)).isEqualTo(94);
-        assertThat(stockOf(rice, store)).isZero();
+        assertThat(stockOf(screw, warehouse)).isEqualTo(94);
+        assertThat(stockOf(screw, store)).isZero();
     }
 
     @Test
     void shippingWithoutEnoughStockChangesNothing() throws Exception {
         request();
         patch(warehouseManager, "/api/transfers/1/approve", null);
-        inventory.adjust(admin, warehouse.getId(), rice.getId(),
+        inventory.adjust(admin, warehouse.getId(), screw.getId(),
                 MovementType.LOSS, -95, "Inondation");
 
         patch(warehouseManager, "/api/transfers/1/ship", null).andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("INSUFFICIENT_STOCK"));
         get(manager, "/api/transfers").andExpect(jsonPath("$.content[0].status").value("APPROVED"));
-        assertThat(stockOf(rice, warehouse)).isEqualTo(5);
+        assertThat(stockOf(screw, warehouse)).isEqualTo(5);
     }
 
     @Test

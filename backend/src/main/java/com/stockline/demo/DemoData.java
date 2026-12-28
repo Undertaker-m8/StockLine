@@ -22,6 +22,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -32,7 +33,7 @@ import java.util.Random;
 
 /**
  * Sample data for the "demo" profile, written only in an empty database: about three months of sales
- * in two stores, with a three-day stockout last week to show the alert in the weekly report.
+ * in three hardware stores, with a three-day stockout last week to show the alert in the weekly report.
  */
 @Component
 @Profile("demo")
@@ -75,30 +76,37 @@ class DemoData implements ApplicationRunner {
         if (userRepository.count() > 0) {
             return;
         }
-        Long warehouse = locations.create("ENT-01", "Entrepôt central", LocationType.WAREHOUSE, "Zone industrielle").getId();
-        Long akwa = locations.create("BTQ-01", "Boutique Akwa", LocationType.STORE, "Akwa").getId();
-        Long bonanjo = locations.create("BTQ-02", "Boutique Bonanjo", LocationType.STORE, "Bonanjo").getId();
+        Long warehouse = locations.create("PLT-01", "Plateforme de Vénissieux", LocationType.WAREHOUSE,
+                "Zone industrielle, Vénissieux").getId();
+        Long lyon = locations.create("MAG-01", "Magasin de Lyon", LocationType.STORE, "Lyon").getId();
+        Long grenoble = locations.create("MAG-02", "Magasin de Grenoble", LocationType.STORE, "Grenoble").getId();
+        Long saintEtienne = locations.create("MAG-03", "Magasin de Saint-Étienne", LocationType.STORE,
+                "Saint-Étienne").getId();
 
         CurrentUser admin = user("admin@stockline.demo", Role.ADMIN, null);
-        CurrentUser warehouseManager = user("entrepot@stockline.demo", Role.MANAGER, warehouse);
-        CurrentUser manager = user("manager@stockline.demo", Role.MANAGER, akwa);
-        CurrentUser seller = user("vendeur@stockline.demo", Role.SELLER, akwa);
-        CurrentUser otherSeller = user("vendeur2@stockline.demo", Role.SELLER, bonanjo);
+        CurrentUser warehouseManager = user("plateforme@stockline.demo", Role.MANAGER, warehouse);
+        CurrentUser manager = user("manager@stockline.demo", Role.MANAGER, lyon);
+        user("manager.grenoble@stockline.demo", Role.MANAGER, grenoble);
+        Map<Long, CurrentUser> sellers = Map.of(
+                lyon, user("vendeur@stockline.demo", Role.SELLER, lyon),
+                grenoble, user("vendeur.grenoble@stockline.demo", Role.SELLER, grenoble),
+                saintEtienne, user("vendeur.saint-etienne@stockline.demo", Role.SELLER, saintEtienne));
 
         // The order matters: the first products sell the most.
         List<Product> catalog = List.of(
-                products.create("P-001", "Riz 5kg", "Épicerie", 5000, "XAF", 40),
-                products.create("P-002", "Huile 1L", "Épicerie", 1500, "XAF", 40),
-                products.create("P-003", "Sucre 1kg", "Épicerie", 900, "XAF", 30),
-                products.create("P-004", "Lait en poudre 400g", "Épicerie", 2800, "XAF", 25),
-                products.create("P-005", "Savon de ménage", "Entretien", 400, "XAF", 30),
-                products.create("P-006", "Café moulu 250g", "Épicerie", 2200, "XAF", 15),
-                products.create("P-007", "Eau minérale 1,5L", "Boissons", 500, "XAF", 50),
-                products.create("P-008", "Piles AA (x4)", "Maison", 1200, "XAF", 10));
+                products.create("ABR-125-10", "Disque à tronçonner 125 mm", "Abrasifs", 245, "EUR", 60),
+                products.create("VIS-5060-200", "Vis à bois 5 x 60 mm, boîte de 200", "Visserie", 1190, "EUR", 40),
+                products.create("CHE-0840-100", "Cheville 8 x 40 mm, boîte de 100", "Fixation", 850, "EUR", 40),
+                products.create("EPI-GANT-09", "Gants de manutention, taille 9", "Protection", 420, "EUR", 40),
+                products.create("FOR-SDS-08160", "Foret SDS-plus 8 x 160 mm", "Outillage", 630, "EUR", 30),
+                products.create("ELE-DIS-C16", "Disjoncteur 16 A courbe C", "Électricité", 960, "EUR", 25),
+                products.create("TRA-6205-2RS", "Roulement à billes 6205-2RS", "Transmission", 790, "EUR", 25),
+                products.create("TRA-SPA-1250", "Courroie trapézoïdale SPA 1250", "Transmission", 1480, "EUR", 15));
 
         LocalDate today = LocalDate.now(zone);
         LocalDate lastMonday = Period.lastWeek(today).start();
-        Product oil = catalog.get(1);
+        Product screws = catalog.get(1);
+        Product belt = catalog.get(7);
         LocalDate stockoutStart = lastMonday.plusDays(1);
         LocalDate stockoutEnd = stockoutStart.plusDays(3);
 
@@ -107,40 +115,47 @@ class DemoData implements ApplicationRunner {
             move(product, warehouse, "PURCHASE_RECEIPT", 600, at(first, 7), null, null, admin.id(), "Stock initial");
         }
         for (LocalDate day = first; day.isBefore(today); day = day.plusDays(1)) {
-            for (Long store : List.of(akwa, bonanjo)) {
-                Long sellerId = store.equals(akwa) ? seller.id() : otherSeller.id();
+            for (Long store : List.of(lyon, grenoble, saintEtienne)) {
                 boolean stockout = !day.isBefore(stockoutStart) && day.isBefore(stockoutEnd);
                 for (Product product : catalog) {
                     long quantity = quantity(product, store);
-                    if (product == oil && day.equals(stockoutStart) && quantity > 0) {
+                    if (product == screws && day.equals(stockoutStart) && quantity > 0) {
                         move(product, store, "LOSS", -quantity, at(day, 7), null, null, admin.id(),
-                                "Bouteilles percées à la livraison");
-                    } else if (quantity < 40 && !(product == oil && stockout)) {
+                                "Boîtes détrempées, dégât des eaux");
+                    } else if (quantity < 40 && !(product == screws && stockout)) {
                         move(product, store, "PURCHASE_RECEIPT", 120, at(day, 7), null, null, admin.id(),
                                 "Réapprovisionnement");
                     }
                 }
-                for (int hour = 9; hour <= 17; hour += 2) {
-                    sell(catalog, store, sellerId, at(day, hour));
+                // Closed on Sunday.
+                for (int hour = 9; hour <= 17 && day.getDayOfWeek() != DayOfWeek.SUNDAY; hour += 2) {
+                    sell(catalog, store, sellers.get(store).id(), at(day, hour));
                 }
             }
         }
 
-        transfers.request(manager, warehouse, akwa, Map.of(oil.getId(), 60L, catalog.get(2).getId(), 40L));
-        var approved = transfers.request(manager, warehouse, akwa, Map.of(catalog.get(5).getId(), 30L));
+        // A workshop buys every belt left in Lyon: the part must now come from another store.
+        LocalDate lastOpenDay = today.minusDays(today.getDayOfWeek() == DayOfWeek.MONDAY ? 2 : 1);
+        record(List.of(new Line(belt, quantity(belt, lyon))), lyon, sellers.get(lyon).id(), at(lastOpenDay, 18));
+
+        transfers.request(manager, warehouse, lyon, Map.of(screws.getId(), 60L, catalog.get(2).getId(), 40L));
+        var approved = transfers.request(manager, warehouse, lyon, Map.of(catalog.get(5).getId(), 30L));
         transfers.approve(warehouseManager, approved.id());
 
-        Long supplier = purchasing.createSupplier("Grossiste du Littoral", "contact@grossiste.example").getId();
+        Long supplier = purchasing.createSupplier("Fournitures Industrielles du Rhône", "commandes@fournisseur.example").getId();
         var order = purchasing.create(warehouseManager, supplier, warehouse, Map.of(
-                catalog.get(0).getId(), new PurchaseOrderLine(200, 4100),
-                oil.getId(), new PurchaseOrderLine(300, 1150)));
+                catalog.get(0).getId(), new PurchaseOrderLine(200, 140),
+                screws.getId(), new PurchaseOrderLine(300, 760)));
         purchasing.send(warehouseManager, order.id());
 
-        for (Long location : new Long[]{null, warehouse, akwa, bonanjo}) {
+        for (Long location : new Long[]{null, warehouse, lyon, grenoble, saintEtienne}) {
             reports.generate(Period.lastWeek(today), location);
             reports.generate(Period.lastWeek(today).previous(), location);
             reports.generate(Period.lastMonth(today), location);
         }
+    }
+
+    private record Line(Product product, long quantity) {
     }
 
     private CurrentUser user(String email, Role role, Long locationId) {
@@ -158,14 +173,15 @@ class DemoData implements ApplicationRunner {
                 basket.add(catalog.get(i));
             }
         }
-        record Line(Product product, long quantity) {
-        }
         List<Line> lines = basket.stream()
                 .map(p -> new Line(p, Math.min(1 + random.nextInt(3), quantity(p, store))))
                 .filter(l -> l.quantity() > 0).toList();
-        if (lines.isEmpty()) {
-            return;
+        if (!lines.isEmpty()) {
+            record(lines, store, sellerId, time);
         }
+    }
+
+    private void record(List<Line> lines, Long store, Long sellerId, OffsetDateTime time) {
         long total = lines.stream().mapToLong(l -> l.quantity() * l.product().getUnitPriceMinor()).sum();
         Long saleId = jdbc.queryForObject("""
                 insert into sale (location_id, seller_id, total_minor, idempotency_key, created_at)
