@@ -28,5 +28,34 @@ services:
       - "1025:1025"
       - "8025:8025"
 
+  backend:
+    build: ./backend
+    container_name: stockline-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-stockline}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-stockline}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-stockline}
+      SPRING_MAIL_HOST: mailpit
+      # Sample data; leave empty to start with an empty database.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
+      # Required, see .env.example. The application refuses to start without it.
+      JWT_SECRET: ${JWT_SECRET:-}
+      REPORT_TIMEZONE: ${REPORT_TIMEZONE:-Europe/Paris}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+
+  frontend:
+    build: ./frontend
+    container_name: stockline-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+
 volumes:
   stockline_postgres_data:
