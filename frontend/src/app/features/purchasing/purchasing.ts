@@ -92,7 +92,7 @@ import { QuantityDialog, QuantityDialogData, QuantityDialogResult } from '../../
     <section class="panel">
       <app-location-filter [(location)]="location" />
       <div class="table-box">
-        <table>
+        <table class="stack">
           <thead>
             <tr>
               <th>N°</th>
@@ -106,12 +106,12 @@ import { QuantityDialog, QuantityDialogData, QuantityDialogResult } from '../../
           <tbody>
             @for (o of page()?.content; track o.id) {
               <tr>
-                <td>
+                <td data-label="N°">
                   {{ o.id }}<br /><span class="muted">{{ o.orderedAt | date: 'dd/MM/yy' }}</span>
                 </td>
-                <td>{{ o.supplierName }}</td>
-                <td>{{ locations.name(o.locationId) }}</td>
-                <td>
+                <td data-label="Fournisseur">{{ o.supplierName }}</td>
+                <td data-label="Livraison">{{ locations.name(o.locationId) }}</td>
+                <td data-label="Articles reçus">
                   @for (line of o.lines; track line.productId) {
                     <div>
                       {{ line.quantityReceived }} / {{ line.quantityOrdered }} {{ line.productName }}
@@ -119,7 +119,7 @@ import { QuantityDialog, QuantityDialogData, QuantityDialogResult } from '../../
                     </div>
                   }
                 </td>
-                <td>
+                <td data-label="État">
                   <span class="badge">{{ o.status === 'RECEIVED' ? 'Reçue' : (o.status | label) }}</span>
                 </td>
                 <td class="actions">

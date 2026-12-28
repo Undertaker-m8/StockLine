@@ -227,3 +227,57 @@ tbody tr:hover {
 mat-paginator {
   margin-top: 4px;
 }
+
+/* On a phone, each row becomes a block: no column is hidden outside the screen. */
+@media (max-width: 600px) {
+  table.stack {
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tr {
+      display: block;
+    }
+
+    tr {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      justify-items: start;
+      padding: 3px 12px;
+      border: 0;
+      text-align: left;
+      white-space: normal;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    td::before {
+      content: attr(data-label);
+      grid-row: 1 / span 12;
+      color: var(--ink-soft);
+    }
+
+    td.actions {
+      display: flex;
+      flex-wrap: wrap;
+      padding-left: 0;
+      margin-top: 6px;
+
+      &::before {
+        display: none;
+      }
+
+      .mdc-button {
+        margin: 0;
+      }
+    }
+  }
+}

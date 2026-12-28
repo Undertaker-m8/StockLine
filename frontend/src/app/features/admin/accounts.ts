@@ -66,7 +66,7 @@ import { Pager } from '../../shared/pager';
     </section>
     <section class="panel">
       <div class="table-box">
-        <table>
+        <table class="stack">
           <thead>
             <tr>
               <th>E-mail</th>
@@ -78,14 +78,14 @@ import { Pager } from '../../shared/pager';
           <tbody>
             @for (u of page()?.content; track u.id) {
               <tr>
-                <td>
+                <td data-label="E-mail">
                   {{ u.email }}
                   @if (!u.active) {
                     <span class="badge">Désactivé</span>
                   }
                 </td>
-                <td>{{ u.role | label }}</td>
-                <td>{{ locations.name(u.locationId) }}</td>
+                <td data-label="Rôle">{{ u.role | label }}</td>
+                <td data-label="Lieu">{{ locations.name(u.locationId) }}</td>
                 <td class="actions">
                   @if (u.id !== auth.user()?.id) {
                     <button matButton (click)="toggle(u)">{{ u.active ? 'Désactiver' : 'Réactiver' }}</button>

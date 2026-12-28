@@ -62,7 +62,7 @@ function newKey(): string {
       <h2>Historique</h2>
       <app-location-filter [(location)]="location" />
       <div class="table-box">
-        <table>
+        <table class="stack">
           <thead>
             <tr>
               <th>N°</th>
@@ -75,13 +75,13 @@ function newKey(): string {
           <tbody>
             @for (sale of page()?.content; track sale.id) {
               <tr>
-                <td>{{ sale.id }}</td>
-                <td class="nowrap">{{ sale.createdAt | date: 'dd/MM/yy HH:mm' }}</td>
-                <td class="nowrap">{{ locations.name(sale.locationId) }}</td>
-                <td>
+                <td data-label="N°">{{ sale.id }}</td>
+                <td data-label="Date" class="nowrap">{{ sale.createdAt | date: 'dd/MM/yy HH:mm' }}</td>
+                <td data-label="Lieu" class="nowrap">{{ locations.name(sale.locationId) }}</td>
+                <td data-label="Articles">
                   {{ summary(sale) }}
                 </td>
-                <td class="num">{{ sale.totalMinor | money: sale.currency }}</td>
+                <td data-label="Total" class="num">{{ sale.totalMinor | money: sale.currency }}</td>
               </tr>
             }
           </tbody>

@@ -31,7 +31,7 @@ import { ProductDialog } from './product-dialog';
         </mat-form-field>
       </div>
       <div class="table-box">
-        <table>
+        <table class="stack">
           <thead>
             <tr>
               <th>SKU</th>
@@ -45,16 +45,16 @@ import { ProductDialog } from './product-dialog';
           <tbody>
             @for (p of page()?.content; track p.id) {
               <tr>
-                <td>{{ p.sku }}</td>
-                <td>
+                <td data-label="SKU">{{ p.sku }}</td>
+                <td data-label="Nom">
                   {{ p.name }}
                   @if (!p.active) {
                     <span class="badge">Désactivé</span>
                   }
                 </td>
-                <td>{{ p.category }}</td>
-                <td class="num">{{ p.unitPriceMinor | money: p.currency }}</td>
-                <td class="num">{{ p.reorderThreshold }}</td>
+                <td data-label="Catégorie">{{ p.category }}</td>
+                <td data-label="Prix" class="num">{{ p.unitPriceMinor | money: p.currency }}</td>
+                <td data-label="Seuil" class="num">{{ p.reorderThreshold }}</td>
                 <td class="actions">
                   @if (auth.isAdmin()) {
                     <button matButton (click)="edit(p)">Modifier</button>

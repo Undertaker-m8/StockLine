@@ -44,7 +44,7 @@ import { AdjustmentDialog } from './adjustment-dialog';
         </mat-button-toggle-group>
       </div>
       <div class="table-box">
-        <table>
+        <table class="stack">
           <thead>
             <tr>
               <th>SKU</th>
@@ -59,12 +59,12 @@ import { AdjustmentDialog } from './adjustment-dialog';
           <tbody>
             @for (line of data(); track line.productId + '-' + line.locationId) {
               <tr>
-                <td class="sku">{{ line.sku }}</td>
-                <td>{{ line.productName }}</td>
-                <td>{{ line.locationName }}</td>
-                <td class="num">{{ line.quantity }}</td>
-                <td class="num">{{ line.reorderThreshold }}</td>
-                <td>
+                <td data-label="SKU" class="sku">{{ line.sku }}</td>
+                <td data-label="Produit">{{ line.productName }}</td>
+                <td data-label="Lieu">{{ line.locationName }}</td>
+                <td data-label="Quantité" class="num">{{ line.quantity }}</td>
+                <td data-label="Seuil" class="num">{{ line.reorderThreshold }}</td>
+                <td data-label="Niveau">
                   @if (line.quantity === 0) {
                     <span class="badge out">Rupture</span>
                   } @else if (line.quantity < line.reorderThreshold) {

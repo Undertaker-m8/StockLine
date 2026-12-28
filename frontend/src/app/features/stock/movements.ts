@@ -55,7 +55,7 @@ export function dayStart(date: string, plusDays = 0): string | null {
         </mat-form-field>
       </div>
       <div class="table-box">
-        <table>
+        <table class="stack">
           <thead>
             <tr>
               <th>Date</th>
@@ -70,15 +70,17 @@ export function dayStart(date: string, plusDays = 0): string | null {
           <tbody>
             @for (m of page()?.content; track m.id) {
               <tr>
-                <td class="nowrap">{{ m.occurredAt | date: 'dd/MM/yy HH:mm' }}</td>
-                <td>{{ m.productName }}</td>
-                <td class="nowrap">{{ m.locationName }}</td>
-                <td>
+                <td data-label="Date" class="nowrap">{{ m.occurredAt | date: 'dd/MM/yy HH:mm' }}</td>
+                <td data-label="Produit">{{ m.productName }}</td>
+                <td data-label="Lieu" class="nowrap">{{ m.locationName }}</td>
+                <td data-label="Type">
                   {{ m.type | label }}{{ m.referenceId && m.type !== 'LOSS' ? ' n° ' + m.referenceId : '' }}
                 </td>
-                <td class="num">{{ m.quantityDelta > 0 ? '+' : '' }}{{ m.quantityDelta }}</td>
-                <td>{{ m.actorEmail }}</td>
-                <td>{{ m.note }}</td>
+                <td data-label="Quantité" class="num">
+                  {{ m.quantityDelta > 0 ? '+' : '' }}{{ m.quantityDelta }}
+                </td>
+                <td data-label="Par">{{ m.actorEmail }}</td>
+                <td data-label="Note">{{ m.note }}</td>
               </tr>
             }
           </tbody>

@@ -41,7 +41,7 @@ import { LabelPipe } from '../../shared/labels';
       </form>
     </section>
     <section class="panel table-box">
-      <table>
+      <table class="stack">
         <thead>
           <tr>
             <th>Code</th>
@@ -54,15 +54,15 @@ import { LabelPipe } from '../../shared/labels';
         <tbody>
           @for (l of locations.all(); track l.id) {
             <tr>
-              <td>{{ l.code }}</td>
-              <td>
+              <td data-label="Code">{{ l.code }}</td>
+              <td data-label="Nom">
                 {{ l.name }}
                 @if (!l.active) {
                   <span class="badge">Désactivé</span>
                 }
               </td>
-              <td>{{ l.type | label }}</td>
-              <td>{{ l.address }}</td>
+              <td data-label="Type">{{ l.type | label }}</td>
+              <td data-label="Adresse">{{ l.address }}</td>
               <td class="actions">
                 <button matButton (click)="toggle(l)">{{ l.active ? 'Désactiver' : 'Réactiver' }}</button>
               </td>

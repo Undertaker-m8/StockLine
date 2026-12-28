@@ -68,7 +68,7 @@ const STATUSES: TransferStatus[] = ['REQUESTED', 'APPROVED', 'SHIPPED', 'RECEIVE
           <h2 class="sources">Où trouver ces articles</h2>
           @if (sources().length > 0) {
             <div class="table-box">
-              <table>
+              <table class="stack">
                 <thead>
                   <tr>
                     <th>Lieu</th>
@@ -80,9 +80,9 @@ const STATUSES: TransferStatus[] = ['REQUESTED', 'APPROVED', 'SHIPPED', 'RECEIVE
                 <tbody>
                   @for (s of sources(); track s.id) {
                     <tr>
-                      <td class="nowrap">{{ s.name }}</td>
-                      <td>{{ s.stock }}</td>
-                      <td>
+                      <td data-label="Lieu" class="nowrap">{{ s.name }}</td>
+                      <td data-label="Disponible">{{ s.stock }}</td>
+                      <td data-label="Couverture">
                         <span class="badge" [class.low]="!s.complete">{{
                           s.complete ? 'Complète' : 'Partielle'
                         }}</span>
@@ -126,7 +126,7 @@ const STATUSES: TransferStatus[] = ['REQUESTED', 'APPROVED', 'SHIPPED', 'RECEIVE
         </mat-form-field>
       </div>
       <div class="table-box">
-        <table>
+        <table class="stack">
           <thead>
             <tr>
               <th>N°</th>
@@ -140,12 +140,12 @@ const STATUSES: TransferStatus[] = ['REQUESTED', 'APPROVED', 'SHIPPED', 'RECEIVE
           <tbody>
             @for (t of page()?.content; track t.id) {
               <tr>
-                <td>
+                <td data-label="N°">
                   {{ t.id }}<br /><span class="muted">{{ t.createdAt | date: 'dd/MM/yy' }}</span>
                 </td>
-                <td>{{ locations.name(t.fromLocationId) }}</td>
-                <td>{{ locations.name(t.toLocationId) }}</td>
-                <td>
+                <td data-label="Depuis">{{ locations.name(t.fromLocationId) }}</td>
+                <td data-label="Vers">{{ locations.name(t.toLocationId) }}</td>
+                <td data-label="Articles">
                   @for (line of t.lines; track line.productId) {
                     <div>
                       {{ quantity(t, line) }} {{ line.productName }}
@@ -157,7 +157,7 @@ const STATUSES: TransferStatus[] = ['REQUESTED', 'APPROVED', 'SHIPPED', 'RECEIVE
                     </div>
                   }
                 </td>
-                <td>
+                <td data-label="État">
                   <span class="badge">{{ t.status | label }}</span>
                 </td>
                 <td class="actions">

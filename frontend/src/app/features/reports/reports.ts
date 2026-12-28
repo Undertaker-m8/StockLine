@@ -21,6 +21,7 @@ import { Report } from '../../core/models';
 import { Notifier } from '../../core/notifier';
 import { LocationFilter, params } from '../../shared/location-filter';
 import { MoneyPipe } from '../../shared/money';
+import { wrap } from './wrap';
 import { periodParam, ReportKind } from './periods';
 
 const styles = getComputedStyle(document.documentElement);
@@ -31,6 +32,11 @@ const BAR = { borderRadius: 2, borderSkipped: 'start' as const, maxBarThickness:
 Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
 Chart.defaults.font.size = 13;
 Chart.defaults.color = '#1e2628';
+
+/** On a phone, a long name takes several lines instead of being cut by the chart. */
+function axisLabel(name: string): string | string[] {
+  return matchMedia('(max-width: 600px)').matches ? wrap(name, 22) : name;
+}
 
 function options(legend: boolean): ChartOptions<'bar'> {
   return {
@@ -46,7 +52,7 @@ function options(legend: boolean): ChartOptions<'bar'> {
         grid: { color: '#e6eaeb' },
         border: { display: false },
       },
-      y: { grid: { display: false } },
+      y: { ticks: { autoSkip: false }, grid: { display: false } },
     },
   };
 }
@@ -102,7 +108,7 @@ function options(legend: boolean): ChartOptions<'bar'> {
             ></canvas>
           </div>
           <div class="table-box">
-            <table>
+            <table class="stack">
               <thead>
                 <tr>
                   <th>Produit</th>
@@ -113,9 +119,11 @@ function options(legend: boolean): ChartOptions<'bar'> {
               <tbody>
                 @for (p of payload.topProducts; track p.sku) {
                   <tr>
-                    <td>{{ p.name }}</td>
-                    <td class="num">{{ p.qty }}</td>
-                    <td class="num">{{ p.revenueMinor | money: p.currency }}</td>
+                    <td data-label="Produit">{{ p.name }}</td>
+                    <td data-label="Vendus" class="num">{{ p.qty }}</td>
+                    <td data-label="Chiffre d'affaires" class="num">
+                      {{ p.revenueMinor | money: p.currency }}
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -127,7 +135,8 @@ function options(legend: boolean): ChartOptions<'bar'> {
       @if (payload.previousTopEvolution.length > 0) {
         <section class="panel">
           <h2>
-            Évolution des phares {{ kind() === 'weekly' ? 'de la semaine précédente' : 'du mois précédent' }}
+            Évolution des produits phares
+            {{ kind() === 'weekly' ? 'de la semaine précédente' : 'du mois précédent' }}
           </h2>
           <div class="chart" [style.height.px]="90 + 56 * payload.previousTopEvolution.length">
             <canvas
@@ -140,7 +149,7 @@ function options(legend: boolean): ChartOptions<'bar'> {
             ></canvas>
           </div>
           <div class="table-box">
-            <table>
+            <table class="stack">
               <thead>
                 <tr>
                   <th>Produit</th>
@@ -153,10 +162,12 @@ function options(legend: boolean): ChartOptions<'bar'> {
               <tbody>
                 @for (e of payload.previousTopEvolution; track e.sku) {
                   <tr>
-                    <td>{{ e.name }}</td>
-                    <td class="num">{{ e.prevQty }}</td>
-                    <td class="num">{{ e.currentQty }}</td>
-                    <td class="num">{{ e.changePct > 0 ? '+' : '' }}{{ e.changePct }} %</td>
+                    <td data-label="Produit">{{ e.name }}</td>
+                    <td data-label="Avant" class="num">{{ e.prevQty }}</td>
+                    <td data-label="Maintenant" class="num">{{ e.currentQty }}</td>
+                    <td data-label="Évolution" class="num">
+                      {{ e.changePct > 0 ? '+' : '' }}{{ e.changePct }} %
+                    </td>
                     <td>
                       @if (e.changePct < 0 && e.stockoutDays > 0) {
                         <span class="badge low">
@@ -187,7 +198,7 @@ function options(legend: boolean): ChartOptions<'bar'> {
           <p class="muted">Aucun produit sous son seuil au moment du rapport.</p>
         } @else {
           <div class="table-box">
-            <table>
+            <table class="stack">
               <thead>
                 <tr>
                   <th>Produit</th>
@@ -199,10 +210,10 @@ function options(legend: boolean): ChartOptions<'bar'> {
               <tbody>
                 @for (s of payload.lowStock; track s.sku + s.location) {
                   <tr>
-                    <td>{{ s.name }}</td>
-                    <td>{{ s.location }}</td>
-                    <td class="num">{{ s.quantity }}</td>
-                    <td class="num">{{ s.threshold }}</td>
+                    <td data-label="Produit">{{ s.name }}</td>
+                    <td data-label="Lieu">{{ s.location }}</td>
+                    <td data-label="Stock" class="num">{{ s.quantity }}</td>
+                    <td data-label="Seuil" class="num">{{ s.threshold }}</td>
                   </tr>
                 }
               </tbody>
@@ -264,14 +275,14 @@ export class Reports {
   protected readonly topChart = computed<ChartData<'bar'>>(() => {
     const top = this.report.hasValue() ? this.report.value().payload.topProducts : [];
     return {
-      labels: top.map((p) => p.name),
+      labels: top.map((p) => axisLabel(p.name)),
       datasets: [{ ...BAR, label: 'Quantité vendue', data: top.map((p) => p.qty), backgroundColor: CURRENT }],
     };
   });
   protected readonly evolutionChart = computed<ChartData<'bar'>>(() => {
     const evolution = this.report.hasValue() ? this.report.value().payload.previousTopEvolution : [];
     return {
-      labels: evolution.map((e) => e.name),
+      labels: evolution.map((e) => axisLabel(e.name)),
       datasets: [
         {
           ...BAR,
